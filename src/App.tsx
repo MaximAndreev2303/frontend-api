@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useGetPostsQuery } from "./api/baseApi";
+import { useGetPostsQuery, useGetMeQuery } from "./api/baseApi";
 import Header from "./components/Header";
 import PostList from "./components/PostList";
 import LoginForm from "./components/LoginForm";
@@ -11,22 +11,29 @@ type View = "posts" | "login" | "register";
 export function App() {
   const [view, setView] = useState<View>("posts");
   const { data: posts, isLoading, isError } = useGetPostsQuery();
+  const { currentData: me } = useGetMeQuery();
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
       <Header />
 
       <main className="container mx-auto px-4 py-8">
-        <nav className="auth-nav">
-          <button onClick={() => setView("posts")}>Пости</button>
-          <button onClick={() => setView("login")}>Вхід</button>
-          <button onClick={() => setView("register")}>Реєстрація</button>
-        </nav>
+        {me ? (
+          <p className="auth-nav">
+            Ви увійшли як <strong>{me.email}</strong>
+          </p>
+        ) : (
+          <nav className="auth-nav">
+            <button onClick={() => setView("posts")}>Пости</button>
+            <button onClick={() => setView("login")}>Вхід</button>
+            <button onClick={() => setView("register")}>Реєстрація</button>
+          </nav>
+        )}
 
-        {view === "login" && <LoginForm onSuccess={() => setView("posts")} />}
-        {view === "register" && <RegisterForm onSuccess={() => setView("login")} />}
+        {!me && view === "login" && <LoginForm onSuccess={() => setView("posts")} />}
+        {!me && view === "register" && <RegisterForm onSuccess={() => setView("login")} />}
 
-        {view === "posts" && (
+        {(me || view === "posts") && (
           <>
             <h1 className="text-3xl font-bold mb-6">Форум</h1>
 

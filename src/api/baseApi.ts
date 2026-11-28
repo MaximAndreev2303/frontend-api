@@ -17,17 +17,28 @@ export const baseApi = createApi({
     baseUrl: "/api",
     credentials: "include",
   }),
+  tagTypes: ["Me"],
   endpoints: (builder) => ({
     getPosts: builder.query<Post[], void>({
       query: () => "/posts",
+    }),
+    getMe: builder.query<PublicUser, void>({
+      query: () => "/auth/me",
+      providesTags: ["Me"],
     }),
     register: builder.mutation<PublicUser, AuthRequest>({
       query: (body) => ({ url: "/auth/register", method: "POST", body }),
     }),
     login: builder.mutation<PublicUser, AuthRequest>({
       query: (body) => ({ url: "/auth/login", method: "POST", body }),
+      invalidatesTags: ["Me"],
     }),
   }),
 });
 
-export const { useGetPostsQuery, useRegisterMutation, useLoginMutation } = baseApi;
+export const {
+  useGetPostsQuery,
+  useGetMeQuery,
+  useRegisterMutation,
+  useLoginMutation,
+} = baseApi;
