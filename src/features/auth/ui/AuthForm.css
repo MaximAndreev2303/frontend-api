@@ -1,19 +1,23 @@
 .auth-nav {
   display: flex;
+  align-items: center;
   gap: 8px;
   margin-bottom: 24px;
 }
 
-.auth-nav button {
+.auth-nav button,
+.auth-nav a {
   padding: 8px 16px;
   border: 1px solid #2563eb;
   border-radius: 6px;
   background: #fff;
   color: #2563eb;
   cursor: pointer;
+  text-decoration: none;
 }
 
-.auth-nav button:hover {
+.auth-nav button:hover,
+.auth-nav a:hover {
   background: #2563eb;
   color: #fff;
 }

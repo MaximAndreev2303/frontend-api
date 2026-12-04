@@ -1,8 +1,8 @@
 import { useForm } from "react-hook-form";
-import { useRegisterMutation } from "../api/baseApi";
+import { useLoginMutation } from "../api/authApi";
 import "./AuthForm.css";
 
-interface RegisterFormData {
+interface LoginFormData {
   email: string;
   password: string;
 }
@@ -11,30 +11,30 @@ interface Props {
   onSuccess: () => void;
 }
 
-export default function RegisterForm({ onSuccess }: Props) {
+export default function LoginForm({ onSuccess }: Props) {
   const {
     register,
     handleSubmit,
     setError,
     reset,
     formState: { errors },
-  } = useForm<RegisterFormData>({
+  } = useForm<LoginFormData>({
     mode: "onChange",
     defaultValues: { email: "", password: "" },
   });
 
-  const [registerUser] = useRegisterMutation();
+  const [loginUser] = useLoginMutation();
 
-  const onSubmit = async (data: RegisterFormData) => {
+  const onSubmit = async (data: LoginFormData) => {
     try {
-      await registerUser(data).unwrap();
+      await loginUser(data).unwrap();
       reset();
       onSuccess();
     } catch (err) {
       const status = (err as { status?: number | string }).status;
 
-      if (status === 409) {
-        setError("email", { message: "Цей email вже зареєстрований" });
+      if (status === 401) {
+        setError("root", { message: "Невірний email або пароль" });
       } else if (status === "FETCH_ERROR") {
         setError("root", { message: "Немає зв'язку із сервером. Спробуйте ще раз" });
       } else {
@@ -45,7 +45,7 @@ export default function RegisterForm({ onSuccess }: Props) {
 
   return (
     <form className="auth-form" onSubmit={handleSubmit(onSubmit)} noValidate>
-      <h2>Реєстрація</h2>
+      <h2>Вхід</h2>
 
       <input
         type="email"
@@ -63,16 +63,13 @@ export default function RegisterForm({ onSuccess }: Props) {
       <input
         type="password"
         placeholder="Пароль"
-        {...register("password", {
-          required: "Введіть пароль",
-          minLength: { value: 6, message: "Пароль має містити мінімум 6 символів" },
-        })}
+        {...register("password", { required: "Введіть пароль" })}
       />
       {errors.password && <p style={{ color: "red" }}>{errors.password.message}</p>}
 
       {errors.root && <p style={{ color: "red" }}>{errors.root.message}</p>}
 
-      <button type="submit">Зареєструватися</button>
+      <button type="submit">Увійти</button>
     </form>
   );
 }
